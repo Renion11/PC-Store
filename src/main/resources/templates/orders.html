@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Моите поръчки</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container">
+    <div th:replace="~{fragments/header :: flash}"></div>
+    <h2>Моите поръчки</h2>
+    <table class="card" th:if="${!#lists.isEmpty(orders)}">
+        <thead><tr><th>№</th><th>Дата</th><th>Статус</th><th>Сума</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="o : ${orders}">
+            <td th:text="${o.id}"></td>
+            <td th:text="${#temporals.format(o.orderDate, 'dd.MM.yyyy HH:mm')}"></td>
+            <td><span class="status-badge" th:text="${o.status}"></span></td>
+            <td th:text="${o.totalAmount} + ' лв.'"></td>
+            <td><a th:href="@{'/orders/' + ${o.id}}">Детайли</a></td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(orders)}" class="muted">Все още нямате поръчки.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header" class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/">PC&nbsp;Store</a>
+        <nav>
+            <a href="/">Каталог</a>
+            <a th:if="${loggedInCustomer != null}" href="/cart">Количка</a>
+            <a th:if="${loggedInCustomer != null}" href="/orders">Моите поръчки</a>
+            <a th:if="${loggedInCustomer != null}" href="/profile">Профил</a>
+            <a th:if="${isAdmin}" href="/admin/products">Админ: продукти</a>
+        </nav>
+        <div class="auth-area">
+            <span th:if="${loggedInCustomer != null}" th:text="'Здравей, ' + ${loggedInCustomer.name}">Здравей</span>
+            <a th:if="${loggedInCustomer != null}" href="/logout">Изход</a>
+            <a th:if="${loggedInCustomer == null}" href="/login">Вход</a>
+            <a th:if="${loggedInCustomer == null}" href="/register">Регистрация</a>
+        </div>
+    </div>
+</header>
+<div th:fragment="flash" class="flash-messages">
+    <div th:if="${error}" class="flash flash-error" th:text="${error}">Грешка</div>
+    <div th:if="${success}" class="flash flash-success" th:text="${success}">Успех</div>
+</div>
+</body>
+</html>

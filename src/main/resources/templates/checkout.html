@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Завършване на поръчка</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container">
+    <div th:replace="~{fragments/header :: flash}"></div>
+    <h2>Завършване на поръчка</h2>
+
+    <div class="card" style="margin-bottom:16px;">
+        <h3>Съдържание на количката</h3>
+        <ul>
+            <li th:each="item : ${cart.items}"
+                th:text="${item.product.name} + ' x ' + ${item.quantity} + ' = ' + ${item.subtotal} + ' лв.'"></li>
+        </ul>
+        <p><b>Междинна сума: <span th:text="${subtotal} + ' лв.'"></span></b></p>
+    </div>
+
+    <form method="post" th:action="@{/checkout/place}" class="card form-grid">
+        <div class="form-row">
+            <label>Адрес за доставка</label>
+            <select name="addressId" required>
+                <option th:each="a : ${addresses}" th:value="${a.id}" th:text="${a.toString()}"></option>
+            </select>
+            <p class="muted" th:if="${#lists.isEmpty(addresses)}">
+                Нямате запазен адрес - добавете го от <a href="/profile">профила си</a>.
+            </p>
+        </div>
+        <div class="form-row">
+            <label>Код за отстъпка (по избор)</label>
+            <input type="text" name="discountCode" placeholder="напр. WELCOME10"/>
+        </div>
+        <div class="form-row">
+            <label>Метод на плащане</label>
+            <select name="paymentMethod">
+                <option th:each="m : ${paymentMethods}" th:value="${m}" th:text="${m}"></option>
+            </select>
+        </div>
+        <button type="submit">Потвърди поръчката</button>
+    </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="'Поръчка #' + ${order.id}">Поръчка</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container">
+    <div th:replace="~{fragments/header :: flash}"></div>
+    <h2 th:text="'Поръчка #' + ${order.id}">Поръчка</h2>
+    <div class="card">
+        <p><b>Дата:</b> <span th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}"></span></p>
+        <p><b>Статус:</b> <span class="status-badge" th:text="${order.status}"></span></p>
+        <p><b>Адрес за доставка:</b> <span th:text="${order.shippingAddress.toString()}"></span></p>
+        <p th:if="${order.discount != null}"><b>Приложена отстъпка:</b> <span th:text="${order.discount.code}"></span></p>
+
+        <table>
+            <thead><tr><th>Продукт</th><th>Цена</th><th>Количество</th><th>Сума</th></tr></thead>
+            <tbody>
+            <tr th:each="item : ${order.items}">
+                <td th:text="${item.product.name}"></td>
+                <td th:text="${item.unitPrice} + ' лв.'"></td>
+                <td th:text="${item.quantity}"></td>
+                <td th:text="${item.subtotal} + ' лв.'"></td>
+            </tr>
+            </tbody>
+        </table>
+        <h3>Общо: <span th:text="${order.totalAmount} + ' лв.'"></span></h3>
+
+        <div th:if="${order.payment != null}">
+            <p><b>Плащане:</b> <span th:text="${order.payment.method}"></span> -
+                <span th:text="${order.payment.status}"></span></p>
+        </div>
+        <div th:if="${order.shipment != null}">
+            <p><b>Доставка:</b> проследяващ номер <span th:text="${order.shipment.trackingNumber}"></span>,
+                статус <span th:text="${order.shipment.status}"></span></p>
+        </div>
+
+        <form th:if="${order.status.name() == 'CREATED' or order.status.name() == 'PAID'}"
+              method="post" th:action="@{'/orders/' + ${order.id} + '/cancel'}">
+            <button type="submit" class="btn-danger">Анулирай поръчката</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

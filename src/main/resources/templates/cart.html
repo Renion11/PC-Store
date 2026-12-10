@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Количка</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container">
+    <div th:replace="~{fragments/header :: flash}"></div>
+    <h2>Пазарска количка</h2>
+
+    <table class="card" th:if="${!#lists.isEmpty(cart.items)}">
+        <thead>
+        <tr><th>Продукт</th><th>Цена</th><th>Количество</th><th>Сума</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${cart.items}">
+            <td><a th:href="@{'/products/' + ${item.product.id}}" th:text="${item.product.name}"></a></td>
+            <td th:text="${item.product.price} + ' лв.'"></td>
+            <td>
+                <form method="post" th:action="@{/cart/update}" style="display:flex; gap:6px;">
+                    <input type="hidden" name="cartItemId" th:value="${item.id}"/>
+                    <input type="number" name="quantity" th:value="${item.quantity}" min="0" style="width:70px;"/>
+                    <button type="submit">Обнови</button>
+                </form>
+            </td>
+            <td th:text="${item.subtotal} + ' лв.'"></td>
+            <td>
+                <form method="post" th:action="@{/cart/remove}">
+                    <input type="hidden" name="cartItemId" th:value="${item.id}"/>
+                    <button type="submit" class="btn-danger">Премахни</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p th:if="${#lists.isEmpty(cart.items)}" class="muted">Количката е празна.</p>
+
+    <div class="card" th:if="${!#lists.isEmpty(cart.items)}" style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">Общо: <span th:text="${subtotal} + ' лв.'"></span></h3>
+        <a class="btn" href="/checkout">Продължи към поръчка</a>
+    </div>
+</div>
+</body>
+</html>

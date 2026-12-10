@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${product.id != null} ? 'Редакция на продукт' : 'Нов продукт'">Продукт</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container">
+    <div th:replace="~{fragments/header :: flash}"></div>
+    <h2 th:text="${product.id != null} ? 'Редакция на продукт #' + ${product.id} : 'Нов продукт'">Продукт</h2>
+
+    <form method="post" th:action="@{/admin/products/save}" class="card form-grid" style="max-width:600px;">
+        <input type="hidden" name="id" th:value="${product.id}"/>
+
+        <div class="form-row">
+            <label>Наименование</label>
+            <input type="text" name="name" th:value="${product.name}" required/>
+        </div>
+        <div class="form-row">
+            <label>Описание</label>
+            <textarea name="description" rows="4" th:text="${product.description}"></textarea>
+        </div>
+        <div class="form-row">
+            <label>Цена (лв.)</label>
+            <input type="number" step="0.01" name="price" th:value="${product.price}" required/>
+        </div>
+        <div class="form-row">
+            <label>Категория</label>
+            <select name="categoryId" required>
+                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                        th:selected="${product.category != null and product.category.id == c.id}"></option>
+            </select>
+        </div>
+        <div class="form-row">
+            <label>Тип компонент</label>
+            <select name="componentType" required>
+                <option th:each="t : ${componentTypes}" th:value="${t}" th:text="${t}"
+                        th:selected="${product.componentType == t}"></option>
+            </select>
+        </div>
+        <div class="form-row">
+            <label>Марка</label>
+            <input type="text" name="brand" th:value="${product.brand}"/>
+        </div>
+        <div class="form-row">
+            <label>Socket / стандарт (за CPU и дъна)</label>
+            <input type="text" name="socket" th:value="${product.socket}" placeholder="напр. AM5, LGA1700, DDR5"/>
+        </div>
+        <div class="form-row">
+            <label>Гаранция (месеци)</label>
+            <input type="number" name="warrantyMonths" th:value="${product.warrantyMonths}"/>
+        </div>
+        <div class="form-row">
+            <label>Наличност (бр.)</label>
+            <input type="number" name="quantity"
+                   th:value="${product.inventory != null ? product.inventory.quantity : 0}" required/>
+        </div>
+        <button type="submit">Запази</button>
+    </form>
+</div>
+</body>
+</html>

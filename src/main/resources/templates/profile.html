@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Моят профил</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container">
+    <div th:replace="~{fragments/header :: flash}"></div>
+    <h2>Моят профил</h2>
+
+    <form method="post" th:action="@{/profile/update}" class="card form-grid">
+        <div class="form-row"><label>Имейл</label><input type="text" th:value="${customer.email}" disabled/></div>
+        <div class="form-row"><label>Име</label><input type="text" name="name" th:value="${customer.name}" required/></div>
+        <button type="submit">Запази</button>
+    </form>
+
+    <div class="card" style="margin-top:16px;">
+        <h3>Адреси за доставка</h3>
+        <table th:if="${!#lists.isEmpty(addresses)}">
+            <tbody>
+            <tr th:each="a : ${addresses}">
+                <td th:text="${a.toString()}"></td>
+                <td>
+                    <form method="post" th:action="@{'/profile/addresses/' + ${a.id} + '/delete'}">
+                        <button type="submit" class="btn-danger">Изтрий</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <h4>Добави нов адрес</h4>
+        <form method="post" th:action="@{/profile/addresses/add}" style="display:flex; gap:10px; flex-wrap:wrap; align-items:end;">
+            <div class="form-row"><label>Град</label><input type="text" name="city" required/></div>
+            <div class="form-row"><label>Улица</label><input type="text" name="street" required/></div>
+            <div class="form-row"><label>Пощ. код</label><input type="text" name="postCode"/></div>
+            <button type="submit">Добави</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

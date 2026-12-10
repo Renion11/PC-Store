@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${product.name}">Продукт</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container">
+    <div th:replace="~{fragments/header :: flash}"></div>
+
+    <div class="card">
+        <h2 th:text="${product.name}">Име</h2>
+        <p class="muted" th:text="${product.category.name} + ' · ' + ${product.componentType}">Категория</p>
+        <p th:text="${product.description}">Описание</p>
+        <ul>
+            <li th:if="${product.brand}"><b>Марка:</b> <span th:text="${product.brand}"></span></li>
+            <li th:if="${product.socket}"><b>Socket / стандарт:</b> <span th:text="${product.socket}"></span></li>
+            <li th:if="${product.warrantyMonths}"><b>Гаранция:</b> <span th:text="${product.warrantyMonths} + ' месеца'"></span></li>
+            <li><b>Наличност:</b>
+                <span th:if="${product.inventory != null}" th:text="${product.inventory.quantity}"></span>
+                <span th:unless="${product.inventory != null}">0</span> бр.
+            </li>
+        </ul>
+        <p class="price" style="font-size:22px;" th:text="${product.price} + ' лв.'">0.00 лв.</p>
+
+        <form method="post" th:action="@{/cart/add}" style="display:flex; gap:10px; align-items:end;">
+            <input type="hidden" name="productId" th:value="${product.id}"/>
+            <div class="form-row">
+                <label>Количество</label>
+                <input type="number" name="quantity" value="1" min="1"/>
+            </div>
+            <button type="submit">Добави в количката</button>
+        </form>
+    </div>
+
+    <div class="card" style="margin-top:16px;" th:if="${product.componentType.name() == 'CPU' and !#lists.isEmpty(compatibleMotherboards)}">
+        <h3>Съвместими дънни платки (по socket)</h3>
+        <ul>
+            <li th:each="m : ${compatibleMotherboards}">
+                <a th:href="@{'/products/' + ${m.id}}" th:text="${m.name} + ' (' + ${m.socket} + ')'"></a>
+            </li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

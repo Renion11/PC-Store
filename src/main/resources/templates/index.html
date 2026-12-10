@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>PC Store - Каталог</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container">
+    <div th:replace="~{fragments/header :: flash}"></div>
+
+    <form method="get" action="/" class="card" style="margin-bottom:16px; display:flex; gap:10px; flex-wrap:wrap; align-items:end;">
+        <div class="form-row">
+            <label>Търсене</label>
+            <input type="text" name="q" th:value="${q}" placeholder="име, марка..."/>
+        </div>
+        <div class="form-row">
+            <label>Категория</label>
+            <select name="categoryId">
+                <option value="">Всички</option>
+                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                        th:selected="${c.id == selectedCategoryId}"></option>
+            </select>
+        </div>
+        <button type="submit">Филтрирай</button>
+    </form>
+
+    <div class="grid">
+        <div class="card product-card" th:each="p : ${products}">
+            <h3><a th:href="@{'/products/' + ${p.id}}" th:text="${p.name}">Продукт</a></h3>
+            <div class="muted" th:text="${p.category.name} + ' · ' + ${p.componentType}">Категория</div>
+            <div class="muted" th:if="${p.brand}" th:text="'Марка: ' + ${p.brand}">Марка</div>
+            <div class="price" th:text="${p.price} + ' лв.'">0.00 лв.</div>
+            <div class="muted" th:if="${p.inventory != null}"
+                 th:text="${p.inventory.quantity > 0} ? ('Налични: ' + ${p.inventory.quantity}) : 'Изчерпан'">
+                Наличност
+            </div>
+            <a class="btn" style="text-align:center;" th:href="@{'/products/' + ${p.id}}">Детайли</a>
+        </div>
+        <p th:if="${#lists.isEmpty(products)}" class="muted">Няма намерени продукти.</p>
+    </div>
+</div>
+</body>
+</html>
